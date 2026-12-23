@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111214">
+<title>Acompanhamento de Nova Unidade</title>
+<style>
+  :root{
+    --sf-yellow:#FFD100; --sf-black:#111214; --ink:#1b1d21; --muted:#6b7280;
+    --line:#e5e7eb; --bg:#f5f6f8; --card:#ffffff; --ok:#16a34a; --warn:#f59e0b; --bad:#dc2626;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+  header.top{background:var(--sf-black);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header.top .mark{width:36px;height:36px;border-radius:10px;background:var(--sf-yellow);display:flex;align-items:center;
+       justify-content:center;font-weight:800;color:#111;font-size:17px}
+  header.top h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
+  header.top .sub{color:#9ca3af;font-size:11.5px}
+  header.top .spacer{flex:1}
+  header.top select{background:#1f2937;border:1px solid #3f3f46;color:#e5e7eb;padding:8px 10px;border-radius:9px;font-size:13px}
+  header.top button{background:transparent;border:1px solid #3f3f46;color:#e5e7eb;padding:8px 12px;border-radius:10px;
+       cursor:pointer;font-size:13px}
+  header.top button:hover{background:#1f2937}
+  header.top button.primary{background:var(--sf-yellow);border-color:var(--sf-yellow);color:#111;font-weight:700}
+  .save-state{font-size:12px;color:#9ca3af;display:flex;align-items:center;gap:6px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#6b7280;display:inline-block}
+  .dot.ok{background:#22c55e}.dot.warn{background:#f59e0b}.dot.bad{background:#ef4444}
+  main{max-width:1180px;margin:0 auto;padding:20px 16px 70px}
+  .unit-card{background:var(--card);border-radius:var(--radius);padding:16px 18px;border:1px solid var(--line);
+       display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+  .field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);
+       font-weight:700;margin-bottom:5px}
+  .field input{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:14px;background:#fff}
+  .field input:focus{outline:2px solid var(--sf-yellow);border-color:var(--sf-yellow)}
+  nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  nav.tabs button{border:1px solid var(--line);background:#fff;padding:9px 15px;border-radius:999px;cursor:pointer;
+       font-size:13.5px;font-weight:600;color:#374151}
+  nav.tabs button.active{background:var(--sf-black);color:#fff;border-color:var(--sf-black)}
+  nav.tabs button .pct{font-size:11px;opacity:.75;margin-left:6px}
+  section.panel{display:none}
+  section.panel.active{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
+  .card h2{font-size:16px;margin:0 0 4px}
+  .card p.hint{color:var(--muted);font-size:13px;margin:0 0 12px}
+  .progress-wrap{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+  .bar{flex:1;height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+  .bar > i{display:block;height:100%;background:var(--sf-yellow);border-radius:999px;transition:width .25s}
+  .pct-label{font-weight:800;font-size:14px;min-width:46px;text-align:right}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:8px;
+     border-bottom:1px solid var(--line)}
+  td{padding:6px 8px;border-bottom:1px solid #f0f1f3;vertical-align:middle}
+  td input,td select,td textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-size:13.5px;
+     font-family:inherit;background:#fff}
+  td textarea{resize:vertical;min-height:38px}
+  td input:focus,td select:focus,td textarea:focus{outline:2px solid var(--sf-yellow);border-color:var(--sf-yellow)}
+  select.status-sel{font-weight:600}
+  select.status-pendente{background:#fff7ed;border-color:#fed7aa}
+  select.status-andamento{background:#eff6ff;border-color:#bfdbfe}
+  select.status-concluido{background:#ecfdf5;border-color:#a7f3d0}
+  select.status-na{background:#f3f4f6;border-color:#e5e7eb;color:#6b7280}
+  .btn-add{border:1px dashed #cbd5e1;background:#fff;color:#374151;padding:8px 14px;border-radius:9px;cursor:pointer;
+     font-size:13px;font-weight:600;margin-top:10px}
+  .btn-add:hover{border-color:var(--sf-yellow);background:#fffbeb}
+  .icon-btn{border:none;background:transparent;cursor:pointer;color:#9ca3af;font-size:16px;padding:4px 6px;border-radius:6px}
+  .icon-btn:hover{background:#fee2e2;color:var(--bad)}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  .box label{display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:6px}
+  .box textarea{width:100%;min-height:100px;border:1px solid var(--line);border-radius:10px;padding:10px;font-family:inherit;
+     font-size:13.5px;resize:vertical}
+  .box textarea:focus{outline:2px solid var(--sf-yellow);border-color:var(--sf-yellow)}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:6px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .kpi .label{font-size:12px;color:var(--muted);font-weight:600}
+  .kpi .value{font-size:26px;font-weight:800;margin-top:2px}
+  .kpi .sub{font-size:12px;color:var(--muted)}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700}
+  .pill.ok{background:#ecfdf5;color:#047857}
+  .pill.warn{background:#fffbeb;color:#b45309}
+  .pill.bad{background:#fef2f2;color:#b91c1c}
+  .toast{position:fixed;bottom:20px;right:20px;background:var(--sf-black);color:#fff;padding:11px 16px;border-radius:10px;
+     font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60}
+  .toast.show{opacity:1}
+  dialog{border:none;border-radius:14px;padding:0;max-width:520px;width:92%;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  dialog .dlg-body{padding:20px}
+  dialog h3{margin:0 0 6px;font-size:17px}
+  dialog p{color:var(--muted);font-size:13px;margin:0 0 14px}
+  dialog label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px}
+  dialog input{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:13.5px}
+  dialog .dlg-actions{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line)}
+  dialog button{border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600}
+  dialog button.primary{background:var(--sf-black);color:#fff;border-color:var(--sf-black)}
+  .banner{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+  @media print{
+    header.top{background:#fff;color:#000;border-bottom:2px solid #000}
+    header.top button,header.top select,nav.tabs,.btn-add,.icon-btn,.save-state{display:none!important}
+    section.panel{display:block!important;page-break-inside:avoid}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="mark">SF</div>
+  <div>
+    <h1>Acompanhamento de Nova Unidade</h1>
+    <div class="sub">Líder em transição · Alinhamento, time, estratégia e infraestrutura</div>
+  </div>
+  <div class="spacer"></div>
+  <select id="unitSelect" title="Unidade"></select>
+  <button onclick="openNewUnit()">+ Nova</button>
+  <span class="save-state"><span class="dot" id="saveDot"></span><span id="saveText">—</span></span>
+  <button onclick="exportJSON()">Exportar</button>
+  <button onclick="document.getElementById('importFile').click()">Importar</button>
+  <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+  <button onclick="openSettings()">Ajustes</button>
+  <button class="primary" onclick="window.print()">Imprimir</button>
+</header>
+
+<main>
+  <div id="offlineBanner" class="banner" style="display:none">
+    Modo local: os dados ficam só neste navegador. Peça ao gestor o link de sincronização para compartilhar com o time.
+  </div>
+
+  <div class="unit-card">
+    <div class="field"><label>Código da unidade</label><input id="unitCode" placeholder="Ex.: SMXGTOSIL01"></div>
+    <div class="field"><label>Líder</label><input id="unitLeader" placeholder="Nome do líder"></div>
+    <div class="field"><label>Gestor responsável</label><input id="unitManager" placeholder="Nome do gestor"></div>
+    <div class="field"><label>Data de inauguração</label><input id="unitDate" type="date"></div>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="visao" class="active">Visão geral</button>
+    <button data-tab="alinhamento">Alinhamento de expectativa<span class="pct" id="pct-alinhamento"></span></button>
+    <button data-tab="conversas">Conversa individual<span class="pct" id="pct-conversas"></span></button>
+    <button data-tab="estrategia">Mapeamento estratégico<span class="pct" id="pct-estrategia"></span></button>
+    <button data-tab="infra">Infraestrutura<span class="pct" id="pct-infra"></span></button>
+  </nav>
+
+  <section class="panel active" id="panel-visao">
+    <div class="kpi-grid" id="kpiGrid"></div>
+    <div class="card">
+      <h2>Progresso por pilar</h2>
+      <p class="hint">Calculado pelos itens marcados como concluídos em cada aba.</p>
+      <div id="pillarProgress"></div>
+    </div>
+    <div class="card">
+      <h2>Resumo executivo</h2>
+      <p class="hint">O que está pronto, o que está em risco e o que falta para a unidade estar 100% operacional.</p>
+      <div class="box"><textarea id="execSummary" placeholder="Ex.: Infraestrutura 70% concluída; falta liberação do alvará..."></textarea></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-alinhamento">
+    <div class="card">
+      <h2>Alinhamento de expectativa</h2>
+      <p class="hint">Pontos que precisam estar acordados com o gestor e com o líder antes da operação.</p>
+      <div class="progress-wrap"><div class="bar"><i id="bar-alinhamento"></i></div><span class="pct-label" id="lbl-alinhamento">0%</span></div>
+      <table><thead><tr><th style="width:42%">Ponto</th><th style="width:20%">Status</th><th>Observação</th><th style="width:36px"></th></tr></thead>
+        <tbody id="tbody-alinhamento"></tbody></table>
+      <button class="btn-add" onclick="addAlinhamento()">+ Adicionar ponto</button>
+      <button class="btn-add" onclick="saveAsDefault('alinhamento')">Salvar como padrão para novas unidades</button>
+    </div>
+    <div class="card">
+      <h2>Expectativas acordadas</h2>
+      <div class="box"><textarea id="expectativas" placeholder="O que ficou combinado: metas, rotina, responsabilidades e prazos."></textarea></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-conversas">
+    <div class="card">
+      <h2>Conversa individual com o time</h2>
+      <p class="hint">Uma linha por colaborador. Marque como concluída quando a conversa tiver acontecido.</p>
+      <div class="progress-wrap"><div class="bar"><i id="bar-conversas"></i></div><span class="pct-label" id="lbl-conversas">0%</span></div>
+      <table><thead><tr><th style="width:20%">Colaborador</th><th style="width:16%">Cargo</th><th style="width:12%">Data</th><th style="width:14%">Status</th><th>Pontos discutidos / plano</th><th style="width:36px"></th></tr></thead>
+        <tbody id="tbody-conversas"></tbody></table>
+      <button class="btn-add" onclick="addPessoa()">+ Adicionar colaborador</button>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-estrategia">
+    <div class="card">
+      <h2>Números da loja</h2>
+      <p class="hint">Meta e realizado; o atingimento é calculado.</p>
+      <div class="progress-wrap"><div class="bar"><i id="bar-estrategia"></i></div><span class="pct-label" id="lbl-estrategia">0%</span></div>
+      <table><thead><tr><th style="width:34%">Indicador</th><th style="width:16%">Meta</th><th style="width:16%">Realizado</th><th style="width:14%">Atingimento</th><th style="width:36px"></th></tr></thead>
+        <tbody id="tbody-indicadores"></tbody></table>
+      <button class="btn-add" onclick="addIndicador()">+ Adicionar indicador</button>
+      <button class="btn-add" onclick="saveAsDefault('indicadores')">Salvar como padrão para novas unidades</button>
+    </div>
+    <div class="card">
+      <h2>Mapa estratégico</h2>
+      <div class="grid2">
+        <div class="box"><label>Forças</label><textarea id="forcas"></textarea></div>
+        <div class="box"><label>Fraquezas</label><textarea id="fraquezas"></textarea></div>
+        <div class="box"><label>Oportunidades</label><textarea id="oportunidades"></textarea></div>
+        <div class="box"><label>Ameaças</label><textarea id="ameacas"></textarea></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Plano de ação</h2>
+      <table><thead><tr><th style="width:40%">Ação</th><th style="width:18%">Responsável</th><th style="width:12%">Prazo</th><th style="width:14%">Status</th><th style="width:36px"></th></tr></thead>
+        <tbody id="tbody-plano"></tbody></table>
+      <button class="btn-add" onclick="addAcao()">+ Adicionar ação</button>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-infra">
+    <div class="card">
+      <h2>Infraestrutura da unidade</h2>
+      <p class="hint">Status de cada item. Use "Não se aplica" quando não existir na unidade.</p>
+      <div class="progress-wrap"><div class="bar"><i id="bar-infra"></i></div><span class="pct-label" id="lbl-infra">0%</span></div>
+      <table><thead><tr><th style="width:40%">Item</th><th style="width:18%">Status</th><th>Observação</th><th style="width:36px"></th></tr></thead>
+        <tbody id="tbody-infra"></tbody></table>
+      <button class="btn-add" onclick="addInfra()">+ Adicionar item</button>
+      <button class="btn-add" onclick="saveAsDefault('infra')">Salvar como padrão para novas unidades</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlgNew">
+  <div class="dlg-body">
+    <h3>Nova unidade</h3>
+    <p>Crie o acompanhamento de uma unidade. Os itens padrão serão copiados.</p>
+    <label>Código da unidade</label><input id="newCode" placeholder="Ex.: SMXGTOSIL01">
+    <label>Líder</label><input id="newLeader" placeholder="Nome do líder">
+    <label>Gestor responsável</label><input id="newManager" placeholder="Nome do gestor">
+    <label>Data de inauguração</label><input id="newDate" type="date">
+  </div>
+  <div class="dlg-actions">
+    <button onclick="document.getElementById('dlgNew').close()">Cancelar</button>
+    <button class="primary" onclick="createUnit()">Criar</button>
+  </div>
+</dialog>
+
+<dialog id="dlgSettings">
+  <div class="dlg-body">
+    <h3>Ajustes</h3>
+    <p>O endereço de sincronização vem do gestor. Sem ele o app funciona só neste navegador.</p>
+    <label>Endereço de sincronização (Apps Script)</label>
+    <input id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+  </div>
+  <div class="dlg-actions">
+    <button onclick="document.getElementById('dlgSettings').close()">Fechar</button>
+    <button class="primary" onclick="saveSettings()">Salvar e sincronizar</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
